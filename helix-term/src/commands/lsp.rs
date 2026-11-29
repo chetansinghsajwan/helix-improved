@@ -5,7 +5,7 @@ use helix_lsp::{
         self, CodeAction, CodeActionKind, CodeActionOrCommand, CodeActionTriggerKind,
         DiagnosticSeverity, NumberOrString,
     },
-    util::{diagnostic_to_lsp_diagnostic, lsp_range_to_range, range_to_lsp_range},
+    util::{diagnostic_to_lsp_diagnostic, lsp_pos_to_pos, lsp_range_to_range, range_to_lsp_range},
     Client, LanguageServerId, OffsetEncoding,
 };
 use tokio_stream::StreamExt;
@@ -15,7 +15,7 @@ use super::{align_view, push_jump, Align, Context, Editor};
 
 use helix_core::{
     diagnostic::DiagnosticProvider, syntax::config::LanguageServerFeature,
-    text_annotations::InlineAnnotation, Selection, Uri,
+    text_annotations::InlineAnnotation, Rope, Selection, Uri,
 };
 use helix_stdx::path;
 use helix_view::{
@@ -34,10 +34,10 @@ use crate::{
 };
 
 use std::{
-    collections::{HashSet, VecDeque},
+    collections::{HashMap, HashSet, VecDeque},
     fmt::Display,
     future::Future,
-    path::Path,
+    path::{Path, PathBuf},
 };
 
 /// Gets the first language server that is attached to a document which supports a specific feature.
@@ -909,34 +909,126 @@ impl Display for ApplyEditErrorKind {
     }
 }
 
-/// Precondition: `locations` should be non-empty.
-fn goto_impl(editor: &mut Editor, compositor: &mut Compositor, locations: Vec<Location>) {
+/// The candidates of the locations picker: one per location, under its file, with the line it is
+/// on and the place inside the line highlighted. The text comes from the open document when the
+/// file is open (unsaved edits included), else from the file; a location whose text cannot be read
+/// shows an empty line. Accepting a candidate returns the index of its location.
+fn location_candidates(
+    editor: &Editor,
+    locations: &[Location],
+    cwdir: &Path,
+) -> Vec<pick::Candidate> {
+    let mut files: HashMap<PathBuf, Rope> = HashMap::new();
+    let mut text_of = |path: &Path| -> Option<Rope> {
+        if let Some(text) = files.get(path) {
+            return Some(text.clone());
+        }
+        let text = editor
+            .document_by_path(path)
+            .map(|doc| doc.text().clone())
+            .or_else(|| std::fs::read_to_string(path).ok().map(|s| Rope::from_str(&s)))?;
+        files.insert(path.to_path_buf(), text.clone());
+        Some(text)
+    };
+    locations
+        .iter()
+        .enumerate()
+        .map(|(index, location)| {
+            let path = location.uri.as_path();
+            let shown = match path {
+                Some(path) => path.strip_prefix(cwdir).unwrap_or(path).to_string_lossy().into_owned(),
+                None => location.uri.to_string(),
+            };
+            let line = location.range.start.line as usize;
+            let (text, hit, col) = path
+                .and_then(&mut text_of)
+                .and_then(|text| line_and_hit(&text, location))
+                .unwrap_or_default();
+            let mut candidate = pick::Candidate::grep(pick::Loc {
+                path: shown,
+                line: line as u32 + 1,
+                col,
+                text,
+                hit,
+            });
+            candidate.raw = Some(index.to_string());
+            candidate
+        })
+        .collect()
+}
+
+/// The trimmed text of the line `location` starts on, the bytes of it the location covers (up to the
+/// end of the line), and the 1-based column it starts at.
+fn line_and_hit(text: &Rope, location: &Location) -> Option<(String, std::ops::Range<usize>, u32)> {
+    let range = &location.range;
+    let line = range.start.line as usize;
+    if line >= text.len_lines() {
+        return None;
+    }
+    let line_start = text.line_to_char(line);
+    let content = text.line(line).to_string();
+    let indent = content.len() - content.trim_start().len();
+    let shown = content.trim().to_string();
+    let from = lsp_pos_to_pos(text, range.start, location.offset_encoding)?.checked_sub(line_start)?;
+    let to = if range.end.line == range.start.line {
+        lsp_pos_to_pos(text, range.end, location.offset_encoding)?.checked_sub(line_start)?
+    } else {
+        from
+    };
+    let byte_of = |chars: usize| content.char_indices().nth(chars).map_or(content.len(), |(b, _)| b);
+    let start = byte_of(from).saturating_sub(indent).min(shown.len());
+    let end = byte_of(to).saturating_sub(indent).min(shown.len());
+    let hit = if shown.is_char_boundary(start) && shown.is_char_boundary(end) {
+        start..end
+    } else {
+        0..0
+    };
+    Some((shown, hit, from as u32 + 1))
+}
+
+/// Jumps to the only location, or lets the user pick one of several in the shared picker: the
+/// locations under their files, with the file previewed at the line. `title` names what they are
+/// (references, definitions). Precondition: `locations` should be non-empty.
+fn goto_impl(
+    editor: &mut Editor,
+    compositor: &mut Compositor,
+    locations: Vec<Location>,
+    title: &str,
+) {
     let cwdir = helix_stdx::env::current_working_dir();
 
-    match locations.as_slice() {
-        [location] => {
-            jump_to_location(editor, location, Action::Replace);
+    match locations.len() {
+        1 => {
+            jump_to_location(editor, &locations[0], Action::Replace);
         }
-        [] => unreachable!("`locations` should be non-empty for `goto_impl`"),
-        _locations => {
-            let columns = [ui::PickerColumn::new(
-                "location",
-                |item: &Location, cwdir: &std::path::PathBuf| {
-                    let path = if let Some(path) = item.uri.as_path() {
-                        path.strip_prefix(cwdir).unwrap_or(path).to_string_lossy()
-                    } else {
-                        item.uri.to_string().into()
+        0 => unreachable!("`locations` should be non-empty for `goto_impl`"),
+        _ => {
+            let candidates = location_candidates(editor, &locations, &cwdir);
+            let opts = pick::PickerOptions {
+                mode: pick::Mode::Fuzzy,
+                paths: true,
+                root: cwdir,
+                preview: true,
+                git: false,
+                query: String::new(),
+            };
+            let picker = ui::pick::PickComponent::new(
+                opts,
+                move |p| pick::source::push_candidates(&p.injector(), candidates),
+                move |_compositor, cx, picked| {
+                    let Some(location) = picked
+                        .first()
+                        .and_then(|i| i.parse::<usize>().ok())
+                        .and_then(|i| locations.get(i))
+                    else {
+                        return;
                     };
-
-                    format!("{path}:{}", item.range.start.line + 1).into()
+                    jump_to_location(cx.editor, location, Action::Replace);
                 },
-            )];
-
-            let picker = Picker::new(columns, 0, locations, cwdir, |cx, location, action| {
-                jump_to_location(cx.editor, location, action)
-            })
-            .with_preview(|_editor, location| location_to_file_location(location));
-            compositor.push(Box::new(overlaid(picker)));
+            )
+            .with_title(title)
+            .with_tree(true);
+            compositor.push(Box::new(picker));
         }
     }
 }
@@ -957,6 +1049,13 @@ where
         })
         .collect();
 
+    let title = match feature {
+        LanguageServerFeature::GotoDeclaration => "Declarations",
+        LanguageServerFeature::GotoDefinition => "Definitions",
+        LanguageServerFeature::GotoTypeDefinition => "Type definitions",
+        LanguageServerFeature::GotoImplementation => "Implementations",
+        _ => "Locations",
+    };
     cx.jobs.callback(async move {
         let mut locations = Vec::new();
         while let Some(response) = futures.next().await {
@@ -1000,7 +1099,7 @@ where
                     _ => "No location found.",
                 });
             } else {
-                goto_impl(editor, compositor, locations);
+                goto_impl(editor, compositor, locations, title);
             }
         };
         Ok(Callback::EditorCompositor(Box::new(call)))
@@ -1077,7 +1176,7 @@ pub fn goto_reference(cx: &mut Context) {
             if locations.is_empty() {
                 editor.set_error("No references found.");
             } else {
-                goto_impl(editor, compositor, locations);
+                goto_impl(editor, compositor, locations, "References");
             }
         };
         Ok(Callback::EditorCompositor(Box::new(call)))
@@ -1590,4 +1689,43 @@ pub fn document_symbol_tree(doc: &Document) -> Option<impl Future<Output = anyho
             }
         })
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn location(start: (u32, u32), end: (u32, u32)) -> Location {
+        Location {
+            uri: Uri::from(std::path::PathBuf::from("/tmp/a.rs")),
+            range: lsp::Range::new(
+                lsp::Position::new(start.0, start.1),
+                lsp::Position::new(end.0, end.1),
+            ),
+            offset_encoding: OffsetEncoding::Utf8,
+        }
+    }
+
+    #[test]
+    fn a_location_shows_its_trimmed_line_with_the_place_highlighted() {
+        let text = Rope::from_str("fn main() {\n    let total = sum(1, 2);\n}\n");
+        let (shown, hit, col) = line_and_hit(&text, &location((1, 8), (1, 13))).unwrap();
+        assert_eq!(shown, "let total = sum(1, 2);");
+        assert_eq!(&shown[hit], "total");
+        assert_eq!(col, 9);
+    }
+
+    #[test]
+    fn a_multiline_location_highlights_up_to_the_end_of_its_first_line() {
+        let text = Rope::from_str("one\ntwo\n");
+        let (shown, hit, _) = line_and_hit(&text, &location((0, 1), (1, 2))).unwrap();
+        assert_eq!(shown, "one");
+        assert_eq!(hit, 1..1);
+    }
+
+    #[test]
+    fn a_location_past_the_end_of_the_text_has_no_line() {
+        let text = Rope::from_str("one\n");
+        assert_eq!(line_and_hit(&text, &location((9, 0), (9, 1))), None);
+    }
 }
