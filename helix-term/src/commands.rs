@@ -480,6 +480,10 @@ impl MappableCommand {
         goto_next_tab, "Goto next tab",
         goto_previous_tab, "Goto previous tab",
         tab_picker, "Open tab picker",
+        move_next_alnum_start, "Move to the start of the next run of letters and digits",
+        move_prev_alnum_start, "Move to the start of the previous run of letters and digits",
+        extend_next_alnum_start, "Extend to the start of the next run of letters and digits",
+        extend_prev_alnum_start, "Extend to the start of the previous run of letters and digits",
         move_next_word_in_line, "Move to the next word, stopping at the end of the line",
         move_prev_word_in_line, "Move to the previous word, stopping at the start of the line",
         markdown_preview, "Markdown preview mode: the file rendered, read only",
@@ -1403,6 +1407,35 @@ fn move_next_word_start(cx: &mut Context) {
 
 fn move_prev_word_start(cx: &mut Context) {
     move_word_impl(cx, movement::move_prev_word_start)
+}
+
+/// Moves each cursor to the start of the `count`-th run of letters and digits `find` finds from it,
+/// or, when `extend`, extends its selection there.
+fn alnum_jump_impl(cx: &mut Context, find: fn(RopeSlice, usize, usize) -> usize, extend: bool) {
+    let count = cx.count();
+    let (view, doc) = current!(cx.editor);
+    let text = doc.text().slice(..);
+    let selection = doc.selection(view.id).clone().transform(|range| {
+        let pos = find(text, range.cursor(text), count);
+        range.put_cursor(text, pos, extend)
+    });
+    doc.set_selection(view.id, selection);
+}
+
+fn move_next_alnum_start(cx: &mut Context) {
+    alnum_jump_impl(cx, movement::next_alnum_start, false)
+}
+
+fn move_prev_alnum_start(cx: &mut Context) {
+    alnum_jump_impl(cx, movement::prev_alnum_start, false)
+}
+
+fn extend_next_alnum_start(cx: &mut Context) {
+    alnum_jump_impl(cx, movement::next_alnum_start, true)
+}
+
+fn extend_prev_alnum_start(cx: &mut Context) {
+    alnum_jump_impl(cx, movement::prev_alnum_start, true)
 }
 
 /// A word move that stops at the end (or start) of the line it began on; pressed again there, it goes on to the next line.

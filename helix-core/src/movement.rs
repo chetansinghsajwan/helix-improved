@@ -261,6 +261,44 @@ fn word_move(slice: RopeSlice, range: Range, count: usize, target: WordMotionTar
     range
 }
 
+/// Whether `ch` is part of an alphanumeric run: a letter or a digit. Underscores and everything
+/// else separate runs, unlike in a word (`categorize_char`).
+fn is_alnum(ch: char) -> bool {
+    ch.is_alphanumeric()
+}
+
+/// The start of the `count`-th alphanumeric run after `pos`, skipping punctuation, whitespace and
+/// line breaks; the end of the text when no run is left. `ui::app::main` from `u` goes to `a`, then
+/// to `m`.
+pub fn next_alnum_start(slice: RopeSlice, pos: usize, count: usize) -> usize {
+    let mut pos = pos;
+    for _ in 0..count {
+        let len = slice.len_chars();
+        while pos < len && is_alnum(slice.char(pos)) {
+            pos += 1;
+        }
+        while pos < len && !is_alnum(slice.char(pos)) {
+            pos += 1;
+        }
+    }
+    pos
+}
+
+/// The start of the `count`-th alphanumeric run before `pos`: the start of the run `pos` is in when
+/// it is not at its start, else of the run before; the start of the text when no run is left.
+pub fn prev_alnum_start(slice: RopeSlice, pos: usize, count: usize) -> usize {
+    let mut pos = pos.min(slice.len_chars());
+    for _ in 0..count {
+        while pos > 0 && !is_alnum(slice.char(pos - 1)) {
+            pos -= 1;
+        }
+        while pos > 0 && is_alnum(slice.char(pos - 1)) {
+            pos -= 1;
+        }
+    }
+    pos
+}
+
 pub fn move_prev_paragraph(
     slice: RopeSlice,
     range: Range,
@@ -719,6 +757,31 @@ mod test {
         パーティーへ行かないか\n\
         The text above is Japanese\n\
     ";
+
+    #[test]
+    fn alnum_jumps_skip_everything_but_letters_and_digits() {
+        let text = Rope::from("ui::app::main  snake_case, x2\nnext");
+        let slice = text.slice(..);
+        let next = |p: &usize| Some(next_alnum_start(slice, *p, 1)).filter(|n| n != p);
+        let forward: Vec<usize> = std::iter::successors(Some(0), next).collect();
+        // ui, app, main, snake, case, x2, next, then the end of the text
+        assert_eq!(forward, [0, 4, 9, 15, 21, 27, 30, 34]);
+        let prev = |p: &usize| Some(prev_alnum_start(slice, *p, 1)).filter(|n| n != p);
+        let backward: Vec<usize> = std::iter::successors(Some(34), prev).collect();
+        assert_eq!(backward, [34, 30, 27, 21, 15, 9, 4, 0]);
+    }
+
+    #[test]
+    fn alnum_jumps_in_the_middle_of_a_run_and_with_a_count() {
+        let text = Rope::from("one two three");
+        let slice = text.slice(..);
+        assert_eq!(next_alnum_start(slice, 1, 1), 4);
+        assert_eq!(prev_alnum_start(slice, 6, 1), 4);
+        assert_eq!(next_alnum_start(slice, 0, 2), 8);
+        assert_eq!(prev_alnum_start(slice, 13, 2), 4);
+        assert_eq!(next_alnum_start(slice, 13, 1), 13);
+        assert_eq!(prev_alnum_start(slice, 0, 1), 0);
+    }
 
     #[test]
     fn test_vertical_move() {

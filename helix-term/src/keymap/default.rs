@@ -10,6 +10,8 @@ pub fn default() -> HashMap<Mode, KeyTrie> {
         "j" | "down" => move_visual_line_down,
         "k" | "up" => move_visual_line_up,
         "l" | "right" => move_char_right,
+        "C-right" => move_next_alnum_start,
+        "C-left" => move_prev_alnum_start,
 
         "t" => find_till_char,
         "f" => find_next_char,
@@ -411,6 +413,8 @@ pub fn default() -> HashMap<Mode, KeyTrie> {
         "j" | "down" => extend_visual_line_down,
         "k" | "up" => extend_visual_line_up,
         "l" | "right" => extend_char_right,
+        "C-right" => extend_next_alnum_start,
+        "C-left" => extend_prev_alnum_start,
 
         "w" => extend_next_word_start,
         "b" => extend_prev_word_start,
@@ -465,6 +469,8 @@ pub fn default() -> HashMap<Mode, KeyTrie> {
         "down" => move_visual_line_down,
         "left" => move_char_left,
         "right" => move_char_right,
+        "C-left" => move_prev_alnum_start,
+        "C-right" => move_next_alnum_start,
         "pageup" => page_up,
         "pagedown" => page_down,
         "home" => goto_line_start,
