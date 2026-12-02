@@ -73,6 +73,10 @@ pub trait DockPanel {
     fn preview_target(&self) -> Option<PathBuf> {
         None
     }
+    /// How the preview beside the dock is drawn (the files pane's switch for tables as text).
+    fn preview_view(&self) -> pv::View {
+        pv::View::default()
+    }
     /// The width the panel would like while it has the keyboard (a long name that does not fit).
     fn wanted_width(&self, _cx: &tui_design::Context) -> Option<u16> {
         None
@@ -99,6 +103,10 @@ impl DockPanel for FilesDock {
 
     fn preview_target(&self) -> Option<PathBuf> {
         self.0.current().map(Path::to_path_buf)
+    }
+
+    fn preview_view(&self) -> pv::View {
+        self.0.preview_view().clone()
     }
 
     fn wanted_width(&self, cx: &tui_design::Context) -> Option<u16> {
@@ -598,11 +606,11 @@ impl Docks {
             }
             if let Some(panel) = d.active_panel(root) {
                 if let Some(path) = panel.preview_target() {
-                    target = Some((side, rect, path));
+                    target = Some((side, rect, path, panel.preview_view()));
                 }
             }
         }
-        let Some((side, dock, path)) = target else { return };
+        let Some((side, dock, path, pview)) = target else { return };
         let editor = to_ratatui(view);
         let _ = wb.editor;
         // Half of the editor pane, at least 36 columns, from the dock to the right (or from the right edge for a right dock).
@@ -620,10 +628,10 @@ impl Docks {
         let cx = tui_design::Context::still(theme);
         let inner = tui_design::Pane::new().focused(true).draw(&cx, local, &mut buf);
         if inner.width > 0 && inner.height > 0 {
-            let key: PreviewKey = (path.clone(), inner.width, inner.height, pv::raw_tables());
+            let key: PreviewKey = (path.clone(), inner.width, inner.height, pview.raw_tables);
             if self.preview.as_ref().map(|p| &p.0) != Some(&key) {
                 let opts = pv::Options { width: Some(inner.width), height: Some(inner.height), git: true, focus: None };
-                let lines = pv::preview(&path, &cx, &opts).unwrap_or_else(|e| vec![ratatui::text::Line::from(ratatui::text::Span::styled(e.to_string(), RStyle::new().fg(theme.colors.muted.into())))]);
+                let lines = pv::preview(pv::Source::Path(&path), &cx, &opts, &pview).map(|made| made.lines).unwrap_or_else(|e| vec![ratatui::text::Line::from(ratatui::text::Span::styled(e.to_string(), RStyle::new().fg(theme.colors.muted.into())))]);
                 self.preview = Some((key, lines));
             }
             if let Some((_, lines)) = &self.preview {
