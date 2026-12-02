@@ -26,7 +26,8 @@ let
         rm -rf $out/grammars $out/queries
     '';
 
-    tuikitCrates = ["diagnostics-panel" "files" "git-core" "git-panel" "pick" "pv" "symbols-panel" "tb" "ui"];
+    # Directories in the tuikit checkout; the package is `tuikit-<directory name>`.
+    tuikitCrates = ["crates/panels/diagnostics-panel" "crates/files" "crates/git" "crates/panels/git-panel" "crates/pick" "crates/pv" "crates/panels/symbols-panel" "crates/tb" "crates/ui"];
 
     commonArgs = {
         pname = "helix-unwrapped";
@@ -36,7 +37,7 @@ let
         strictDeps = true;
 
         # Only the editor binary. The workspace's own tests are upstream's and
-        # slow; `pick`, `pv`, `git-core` and `ui` are tested in tuikit.
+        # slow; `pick`, `pv`, `git` and `ui` are tested in tuikit.
         cargoExtraArgs = "--package helix-term";
         doCheck = false;
 
@@ -64,7 +65,7 @@ let
         cat >> .cargo/config.toml <<'EOF'
 
         [patch."https://github.com/chetansinghsajwan/tuikit"]
-        ${lib.concatMapStringsSep "\n" (c: "tuikit-${c} = { path = \"${tuikitSrc}/crates/${c}\" }") tuikitCrates}
+        ${lib.concatMapStringsSep "\n" (dir: "tuikit-${baseNameOf dir} = { path = \"${tuikitSrc}/${dir}\" }") tuikitCrates}
         EOF
     '';
 

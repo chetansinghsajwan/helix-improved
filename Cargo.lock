@@ -5636,7 +5636,7 @@ dependencies = [
 [[package]]
 name = "tuikit-app"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "log",
  "ratatui",
@@ -5646,7 +5646,7 @@ dependencies = [
 [[package]]
 name = "tuikit-diagnostics-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "ratatui",
  "tuikit-ui",
@@ -5656,7 +5656,7 @@ dependencies = [
 [[package]]
 name = "tuikit-files"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "chrono",
  "ignore",
@@ -5667,15 +5667,15 @@ dependencies = [
  "ratatui",
  "trash",
  "tui-input",
- "tuikit-git-core",
+ "tuikit-git",
  "tuikit-pv",
  "tuikit-ui",
 ]
 
 [[package]]
-name = "tuikit-git-core"
+name = "tuikit-git"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "gix 0.90.0",
  "log",
@@ -5684,12 +5684,12 @@ dependencies = [
 [[package]]
 name = "tuikit-git-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "log",
  "ratatui",
  "tui-input",
- "tuikit-git-core",
+ "tuikit-git",
  "tuikit-pv",
  "tuikit-ui",
 ]
@@ -5697,7 +5697,7 @@ dependencies = [
 [[package]]
 name = "tuikit-pick"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "grep",
  "ignore",
@@ -5706,7 +5706,7 @@ dependencies = [
  "ratatui",
  "tui-input",
  "tuikit-app",
- "tuikit-git-core",
+ "tuikit-git",
  "tuikit-pv",
  "tuikit-ui",
 ]
@@ -5714,7 +5714,7 @@ dependencies = [
 [[package]]
 name = "tuikit-pv"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "calamine",
  "csv",
@@ -5727,7 +5727,7 @@ dependencies = [
  "pulldown-cmark",
  "ratatui",
  "syntect",
- "tuikit-git-core",
+ "tuikit-git",
  "tuikit-ui",
  "two-face",
  "unicode-width 0.2.3",
@@ -5736,7 +5736,7 @@ dependencies = [
 [[package]]
 name = "tuikit-symbols-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "ratatui",
  "tui-input",
@@ -5746,7 +5746,7 @@ dependencies = [
 [[package]]
 name = "tuikit-tb"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "ratatui",
  "tui-input",
@@ -5758,7 +5758,7 @@ dependencies = [
 [[package]]
 name = "tuikit-ui"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#8da308c1e37aed2bc9397e54fc92b8b6923d7ab0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#8314f28e3527bf8aac213e44a500640f89e0d4e7"
 dependencies = [
  "ignore",
  "log",
