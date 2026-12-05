@@ -27,7 +27,7 @@ let
     '';
 
     # Directories in the tuikit checkout; the package is `tuikit-<directory name>`.
-    tuikitCrates = ["crates/panels/diagnostics-panel" "crates/files" "crates/git" "crates/panels/git-panel" "crates/pick" "crates/pv" "crates/panels/symbols-panel" "crates/tb" "crates/ui"];
+    tuikitCrates = ["crates/app" "crates/config" "crates/keymap" "crates/panels/diagnostics-panel" "crates/files" "crates/git" "crates/panels/git-panel" "crates/pick" "crates/pv" "crates/panels/symbols-panel" "crates/tb" "crates/ui" "crates/watch"];
 
     commonArgs = {
         pname = "helix-unwrapped";
