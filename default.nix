@@ -9,6 +9,9 @@
     lib,
     craneLib,
     runCommand,
+    stdenv,
+    symlinkJoin,
+    makeBinaryWrapper,
     helix,
     helix-unwrapped,
     src,
@@ -87,9 +90,36 @@ let
     );
 in
 # The wrapper reads `helix-unwrapped.src` for runtime/queries.
-helix.override {
-    helix-unwrapped = unwrapped // {
-        src = helixSrc;
+let
+    wrapped = helix.override {
+        helix-unwrapped = unwrapped // {
+            src = helixSrc;
+        };
+        lockedGrammars = lib.importJSON ./grammars.json;
     };
-    lockedGrammars = lib.importJSON ./grammars.json;
-}
+
+    # The fork's loader looks for `<name>.dylib` on macOS, while nixpkgs' wrapper installs every
+    # grammar as `<name>.so`, so no grammar is found there (no highlighting). The same runtime with
+    # the grammars linked under the `.dylib` name.
+    darwinRuntime = runCommand "helix-runtime-dylib" { } ''
+        mkdir -p $out/grammars
+        ln -s ${wrapped.runtime}/queries $out/queries
+        for grammar in ${wrapped.runtime}/grammars/*.so; do
+            ln -s "$grammar" "$out/grammars/$(basename "$grammar" .so).dylib"
+        done
+    '';
+in
+if stdenv.hostPlatform.isDarwin then
+    symlinkJoin {
+        pname = "helix";
+        inherit (helix-unwrapped) version;
+        paths = [ unwrapped ];
+        nativeBuildInputs = [ makeBinaryWrapper ];
+        postBuild = ''
+            wrapProgram $out/bin/hx --set HELIX_RUNTIME "${darwinRuntime}"
+        '';
+        passthru = wrapped.passthru // { runtime = darwinRuntime; };
+        inherit (wrapped) meta;
+    }
+else
+    wrapped
