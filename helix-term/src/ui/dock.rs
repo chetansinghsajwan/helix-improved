@@ -83,7 +83,7 @@ pub trait DockPanel {
     }
 }
 
-struct FilesDock(files::Panel, Option<tui_design::keys::Help>);
+struct FilesDock(files::Panel, Option<tui_design::components::help::Help>);
 
 impl DockPanel for FilesDock {
     fn id(&self) -> &'static str {
@@ -127,7 +127,7 @@ impl DockPanel for FilesDock {
             files::Outcome::Moved(m) => PanelEvent::Moved(m),
             files::Outcome::Deleted(d) => PanelEvent::Deleted(d),
             files::Outcome::Help => {
-                self.1 = Some(tui_design::keys::Help::default());
+                self.1 = Some(tui_design::components::help::Help::default());
                 PanelEvent::None
             }
             _ => PanelEvent::None,
@@ -144,7 +144,7 @@ impl DockPanel for FilesDock {
 }
 
 /// The changed files (no diff pane: use `space g` for the full panel).
-struct GitDock(git_panel::Panel, Option<tui_design::keys::Help>);
+struct GitDock(git_panel::Panel, Option<tui_design::components::help::Help>);
 
 impl DockPanel for GitDock {
     fn id(&self) -> &'static str {
@@ -178,7 +178,7 @@ impl DockPanel for GitDock {
             git_panel::Outcome::Close => PanelEvent::Unfocus,
             // The palette, the help and the host commands are for hosts that draw them (the standalone tools).
             git_panel::Outcome::Help => {
-                self.1 = Some(tui_design::keys::Help::default());
+                self.1 = Some(tui_design::components::help::Help::default());
                 PanelEvent::None
             }
             git_panel::Outcome::Changed | git_panel::Outcome::None | git_panel::Outcome::Palette | git_panel::Outcome::Command(_) => PanelEvent::None,
@@ -188,7 +188,7 @@ impl DockPanel for GitDock {
 
 /// The problems of the workspace (what the language servers reported), as a list
 /// grouped by file.
-struct DiagnosticsDock(diagnostics_panel::Panel, Option<tui_design::keys::Help>);
+struct DiagnosticsDock(diagnostics_panel::Panel, Option<tui_design::components::help::Help>);
 
 /// What the language servers reported, flattened for the panel.
 fn diagnostics_of(editor: &Editor) -> Vec<diagnostics_panel::Item> {
@@ -245,7 +245,7 @@ impl DockPanel for DiagnosticsDock {
             diagnostics_panel::Action::Open { path, line, col } => PanelEvent::OpenAt { path, line, col },
             diagnostics_panel::Action::Close => PanelEvent::Unfocus,
             diagnostics_panel::Action::Help => {
-                self.1 = Some(tui_design::keys::Help::default());
+                self.1 = Some(tui_design::components::help::Help::default());
                 PanelEvent::None
             }
             diagnostics_panel::Action::Palette | diagnostics_panel::Action::None => PanelEvent::None,
@@ -648,7 +648,7 @@ struct SymbolsDock {
     panel: symbols_panel::Panel,
     /// The file the symbols are of (a jump opens it).
     path: Option<PathBuf>,
-    help: Option<tui_design::keys::Help>,
+    help: Option<tui_design::components::help::Help>,
 }
 
 impl DockPanel for SymbolsDock {
@@ -681,7 +681,7 @@ impl DockPanel for SymbolsDock {
             },
             symbols_panel::Action::Close => PanelEvent::Unfocus,
             symbols_panel::Action::Help => {
-                self.help = Some(tui_design::keys::Help::default());
+                self.help = Some(tui_design::components::help::Help::default());
                 PanelEvent::None
             }
             symbols_panel::Action::Palette | symbols_panel::Action::None => PanelEvent::None,

@@ -144,7 +144,7 @@ FLAGS:
         });
 
     // TODO: use the thread local executor to spawn the application task separately from the work pool
-    for problem in tui_design::config::init("hx-ui") {
+    for problem in tui_config::init("hx-ui") {
         eprintln!("hx-ui: {problem}");
     }
     let mut app = Application::new(args, config, lang_loader, workspace_trust)

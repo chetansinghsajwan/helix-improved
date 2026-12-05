@@ -24,8 +24,8 @@ impl Component for Info {
         super::dim::dim(surface, viewport);
 
         // A fixed size (the shared Quick Keys size), so the popup does not jump between levels.
-        let width = tui_design::keys::MENU_WIDTH.min(viewport.width);
-        let height = tui_design::keys::menu_height(viewport.height);
+        let width = tui_design::components::menu::WIDTH.min(viewport.width);
+        let height = tui_design::components::menu::height(viewport.height);
         let area = viewport.intersection(Rect::new(
             viewport.width.saturating_sub(width) / 2,
             viewport.height.saturating_sub(height) / 2,

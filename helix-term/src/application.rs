@@ -78,7 +78,7 @@ pub struct Application {
     jobs: Jobs,
     lsp_progress: LspProgressMap,
     /// Reports changes made outside the editor (see `on_disk_change`).
-    _watch: Option<tui_design::watch::Watch>,
+    _watch: Option<tui_watch::Watch>,
 
     theme_mode: Option<theme::Mode>,
 }
@@ -289,7 +289,7 @@ impl Application {
             signals,
             jobs,
             lsp_progress: LspProgressMap::new(),
-            _watch: tui_design::watch::Watch::new(&helix_loader::find_workspace().0, || crate::job::dispatch_blocking(on_disk_change)),
+            _watch: tui_watch::Watch::new(&helix_loader::find_workspace().0, || crate::job::dispatch_blocking(on_disk_change)),
             theme_mode,
         };
 

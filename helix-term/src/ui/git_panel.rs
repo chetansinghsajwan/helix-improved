@@ -14,7 +14,7 @@ use tui::buffer::Buffer as Surface;
 pub struct GitPanelComponent {
     panel: git_panel::Panel,
     theme: tui_design::Theme,
-    help: Option<tui_design::keys::Help>,
+    help: Option<tui_design::components::help::Help>,
 }
 
 impl GitPanelComponent {
@@ -44,7 +44,7 @@ impl Component for GitPanelComponent {
         }
         match self.panel.handle_event(&ratatui::crossterm::event::Event::Key(ev)) {
             git_panel::Outcome::Help => {
-                self.help = Some(tui_design::keys::Help::default());
+                self.help = Some(tui_design::components::help::Help::default());
                 EventResult::Consumed(None)
             }
             git_panel::Outcome::None | git_panel::Outcome::Changed | git_panel::Outcome::Palette | git_panel::Outcome::Command(_) => EventResult::Consumed(None),
@@ -63,7 +63,7 @@ impl Component for GitPanelComponent {
     fn render(&mut self, area: Rect, surface: &mut Surface, _cx: &mut Context) {
         // A popup over the editor, sized by the shared `popup_percent` token.
         let full = RRect::new(area.x, area.y, area.width, area.height);
-        let p = tui_design::layout::popup(&tui_design::Context::still(&self.theme), full);
+        let p = tui_design::components::popup::Popup::room(&tui_design::Context::still(&self.theme), full);
         let popup = Rect::new(p.x, p.y, p.width, p.height);
         let r = RRect::new(0, 0, popup.width, popup.height);
         let mut buf = RBuffer::empty(r);

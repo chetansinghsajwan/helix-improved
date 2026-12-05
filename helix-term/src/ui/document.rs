@@ -447,7 +447,7 @@ impl<'a> TextRenderer<'a> {
         let first = top.saturating_sub(SCOPE_WINDOW);
         let last = (top + height + SCOPE_WINDOW).min(text.len_lines());
         let own = line_indents(doc, first, last);
-        let filled = tui_design::tree::indent_levels(&own);
+        let filled = tui_design::components::tree::indent_levels(&own);
         let blank = own.iter().zip(filled).map(|(o, f)| o.is_none().then_some(f)).collect();
         self.blank_indents = Some((first, blank));
     }
@@ -624,7 +624,7 @@ fn accent_style() -> Style {
 const SCOPE_WINDOW: usize = 3000;
 
 /// The scope the cursor is in, as `(first line, end line, guide column)`. The editor passes the lines and the
-/// cursor; which block that is and which guide marks it is `tui_design::tree::code_scope`, the same rule every
+/// cursor; which block that is and which guide marks it is `tui_design::components::tree::code_scope`, the same rule every
 /// tree and code view uses.
 fn active_guide(doc: &Document, cursor: usize) -> Option<(usize, usize, usize)> {
     let text = doc.text().slice(..);
@@ -634,7 +634,7 @@ fn active_guide(doc: &Document, cursor: usize) -> Option<(usize, usize, usize)> 
     let tab = doc.tab_width().max(1);
     let indents = line_indents(doc, first, last);
     let unit = doc.indent_style.indent_width(tab) as usize;
-    let s = tui_design::tree::code_scope(&indents, unit, line - first)?;
+    let s = tui_design::components::tree::code_scope(&indents, unit, line - first)?;
     Some((first + s.from, first + s.to, s.col))
 }
 

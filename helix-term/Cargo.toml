@@ -66,6 +66,10 @@ git-panel = { git = "https://github.com/chetansinghsajwan/tuikit", package = "tu
 diagnostics-panel = { git = "https://github.com/chetansinghsajwan/tuikit", package = "tuikit-diagnostics-panel" }
 symbols-panel = { git = "https://github.com/chetansinghsajwan/tuikit", package = "tuikit-symbols-panel" }
 tui-design = { git = "https://github.com/chetansinghsajwan/tuikit", package = "tuikit-ui" }
+tui-app = { git = "https://github.com/chetansinghsajwan/tuikit", package = "tuikit-app" }
+tui-config = { git = "https://github.com/chetansinghsajwan/tuikit", package = "tuikit-config" }
+tui-keymap = { git = "https://github.com/chetansinghsajwan/tuikit", package = "tuikit-keymap" }
+tui-watch = { git = "https://github.com/chetansinghsajwan/tuikit", package = "tuikit-watch" }
 ratatui = "0.30"
 crossterm = { version = "0.28", features = ["event-stream"] }
 signal-hook = "0.4"

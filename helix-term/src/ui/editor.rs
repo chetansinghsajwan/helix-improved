@@ -927,19 +927,19 @@ impl EditorView {
         let docs: Vec<_> = editor.tabs().into_iter().filter_map(|id| editor.document(id)).collect();
         let paths: Vec<&std::path::Path> = docs.iter().map(|d| d.path().unwrap_or(&scratch)).collect();
         // Equal file names get just enough parent folders to tell them apart.
-        let titles = tui_design::tabs::short_titles(&paths);
+        let titles = tui_design::components::tabs::short_titles(&paths);
         let mut labels = Vec::new();
         for (i, doc) in docs.iter().enumerate() {
             let fname = doc.path().unwrap_or(&scratch).file_name().unwrap_or_default().to_str().unwrap_or_default();
             if doc.id() == current {
                 active = i;
             }
-            labels.push(tui_design::tabs::Label { title: titles[i].clone(), modified: doc.is_modified(), icon: Some(design.icons.file(fname, false)) });
+            labels.push(tui_design::components::tabs::Label { title: titles[i].clone(), modified: doc.is_modified(), icon: Some(design.icons.file(fname, false)) });
         }
         let local = ratatui::layout::Rect::new(0, 0, viewport.width, 1);
         let mut buf = ratatui::buffer::Buffer::empty(local);
         // The numbers are what `Space t 1`-`9` jump to.
-        tui_design::tabs::render(local, &mut buf, &tui_design::Context::still(design), &labels, active, true);
+        tui_design::components::tabs::render(local, &mut buf, &tui_design::Context::still(design), &labels, active, true);
         super::pick::copy(&buf, Rect::new(viewport.x, viewport.y, viewport.width, 1), surface);
     }
 

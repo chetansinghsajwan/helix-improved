@@ -87,10 +87,54 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4b46cbb362ab8752921c97e041f5e366ee6297bd428a31275b9fcf1e380f7299"
 
 [[package]]
+name = "anstream"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85c097ce94629611e0a15ef1078a2fe2ce3b4a0f4b44708e85eeb09dd5f188eb"
+dependencies = [
+ "anstyle",
+ "anstyle-parse",
+ "anstyle-query",
+ "anstyle-wincon",
+ "colorchoice",
+ "is_terminal_polyfill",
+ "utf8parse",
+]
+
+[[package]]
 name = "anstyle"
 version = "1.0.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
+
+[[package]]
+name = "anstyle-parse"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a0571a23d2188b4aae7adc1df454cc81d6232cf37674fa717ac119f6c74d0dc1"
+dependencies = [
+ "utf8parse",
+]
+
+[[package]]
+name = "anstyle-query"
+version = "1.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "76a5cf9d05ffa9c878c447b33b069605e890ebcd36d2761f86367873c2ecaa7f"
+dependencies = [
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "anstyle-wincon"
+version = "3.0.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c2d00c1b2d84cef823d89d4da02ad8ff1e76c969e029da990b40f16dc834221"
+dependencies = [
+ "anstyle",
+ "once_cell_polyfill",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "anyhow"
@@ -452,21 +496,36 @@ dependencies = [
 
 [[package]]
 name = "clap"
-version = "4.6.1"
+version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ddb117e43bbf7dacf0a4190fef4d345b9bad68dfc649cb349e7d17d28428e51"
+checksum = "50066ca966813ca8957ee15361752f19424a8ff620dbe9c8993d9f99d99b04b3"
 dependencies = [
  "clap_builder",
+ "clap_derive",
 ]
 
 [[package]]
 name = "clap_builder"
-version = "4.6.0"
+version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "714a53001bf66416adb0e2ef5ac857140e7dc3a0c48fb28b2f10762fc4b5069f"
+checksum = "a0ed97c96ef4efb3cc84e09fa388df4463e7cc3224ec38d7b1d9e45749333590"
 dependencies = [
+ "anstream",
  "anstyle",
  "clap_lex",
+ "strsim",
+]
+
+[[package]]
+name = "clap_derive"
+version = "4.6.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b4c174f11f949b9ca8c60580925e282b9cbd5454750e506f08648b2038080cd7"
+dependencies = [
+ "heck",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -504,6 +563,12 @@ name = "color_quant"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d7b894f5411737b7867f4827955924d7c254fc9f4d91a6aad6b097804b1018b"
+
+[[package]]
+name = "colorchoice"
+version = "1.0.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
 name = "compact_str"
@@ -3463,6 +3528,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "is_terminal_polyfill"
+version = "1.70.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+
+[[package]]
 name = "itertools"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4131,6 +4202,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
+name = "once_cell_polyfill"
+version = "1.70.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
+
+[[package]]
 name = "onig"
 version = "6.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4431,9 +4508,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.95"
+version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02b3e5e68a3a1a02aad3ec490a98007cbc13c37cbe84a3cd7b8e406d76e7f778"
+checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
 ]
@@ -4521,9 +4598,9 @@ dependencies = [
 
 [[package]]
 name = "quote"
-version = "1.0.40"
+version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1885c039570dc00dcb4ff087a89e185fd56bae234ddc7f056a945bf36467248d"
+checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
 ]
@@ -5648,19 +5725,38 @@ dependencies = [
 [[package]]
 name = "tuikit-app"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
+ "clap",
  "log",
  "ratatui",
+ "tuikit-config",
+ "tuikit-keymap",
  "tuikit-ui",
+]
+
+[[package]]
+name = "tuikit-clipboard"
+version = "0.1.0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
+
+[[package]]
+name = "tuikit-config"
+version = "0.1.0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
+dependencies = [
+ "log",
+ "serde",
+ "toml",
 ]
 
 [[package]]
 name = "tuikit-diagnostics-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "ratatui",
+ "tuikit-keymap",
  "tuikit-ui",
  "unicode-width 0.2.3",
 ]
@@ -5668,7 +5764,7 @@ dependencies = [
 [[package]]
 name = "tuikit-files"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "chrono",
  "ignore",
@@ -5680,6 +5776,7 @@ dependencies = [
  "trash",
  "tui-input",
  "tuikit-git",
+ "tuikit-keymap",
  "tuikit-pv",
  "tuikit-ui",
 ]
@@ -5687,7 +5784,7 @@ dependencies = [
 [[package]]
 name = "tuikit-git"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "gix 0.90.0",
  "log",
@@ -5696,20 +5793,31 @@ dependencies = [
 [[package]]
 name = "tuikit-git-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "log",
  "ratatui",
  "tui-input",
  "tuikit-git",
+ "tuikit-keymap",
  "tuikit-pv",
  "tuikit-ui",
 ]
 
 [[package]]
+name = "tuikit-keymap"
+version = "0.1.0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
+dependencies = [
+ "log",
+ "ratatui",
+ "tuikit-config",
+]
+
+[[package]]
 name = "tuikit-pick"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "grep",
  "ignore",
@@ -5719,14 +5827,16 @@ dependencies = [
  "tui-input",
  "tuikit-app",
  "tuikit-git",
+ "tuikit-keymap",
  "tuikit-pv",
  "tuikit-ui",
+ "tuikit-utils",
 ]
 
 [[package]]
 name = "tuikit-pv"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "calamine",
  "csv",
@@ -5741,6 +5851,7 @@ dependencies = [
  "syntect",
  "tuikit-git",
  "tuikit-ui",
+ "tuikit-utils",
  "two-face",
  "unicode-width 0.2.3",
 ]
@@ -5748,21 +5859,24 @@ dependencies = [
 [[package]]
 name = "tuikit-symbols-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "ratatui",
  "tui-input",
+ "tuikit-keymap",
  "tuikit-ui",
 ]
 
 [[package]]
 name = "tuikit-tb"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "ratatui",
  "tui-input",
  "tuikit-app",
+ "tuikit-clipboard",
+ "tuikit-keymap",
  "tuikit-ui",
  "unicode-width 0.2.3",
 ]
@@ -5770,18 +5884,24 @@ dependencies = [
 [[package]]
 name = "tuikit-ui"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#90f46918a3f1fdcc7ebc78d8acc2b6f801cde546"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 dependencies = [
  "ignore",
  "log",
- "notify",
  "ratatui",
  "serde",
  "serde_json",
  "toml",
  "tui-input",
+ "tuikit-config",
+ "tuikit-keymap",
  "unicode-width 0.2.3",
 ]
+
+[[package]]
+name = "tuikit-utils"
+version = "0.1.0"
+source = "git+https://github.com/chetansinghsajwan/tuikit#87a65b568f56dfe2aa7ee6392763b9f7d1a8b094"
 
 [[package]]
 name = "two-face"

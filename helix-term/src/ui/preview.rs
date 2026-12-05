@@ -77,7 +77,7 @@ impl Component for MarkdownPreview {
 
     fn render(&mut self, area: Rect, surface: &mut Surface, _cx: &mut Context) {
         let full = RRect::new(area.x, area.y, area.width, area.height);
-        let p = tui_design::layout::popup(&tui_design::Context::still(&self.theme), full);
+        let p = tui_design::components::popup::Popup::room(&tui_design::Context::still(&self.theme), full);
         let popup = Rect::new(p.x, p.y, p.width, p.height);
         let r = RRect::new(0, 0, popup.width, popup.height);
         let mut buf = RBuffer::empty(r);
@@ -103,14 +103,14 @@ impl Component for MarkdownPreview {
 /// The keys of the current mode, searchable (`Space h`): the shared help overlay over the
 /// editor's keymap.
 pub struct KeysHelp {
-    help: tui_design::keys::Help,
-    rows: Vec<tui_design::keys::Row>,
+    help: tui_design::components::help::Help,
+    rows: Vec<tui_keymap::Row>,
     title: String,
     theme: tui_design::Theme,
 }
 
 impl KeysHelp {
-    pub fn new(title: &str, rows: Vec<tui_design::keys::Row>) -> Self {
+    pub fn new(title: &str, rows: Vec<tui_keymap::Row>) -> Self {
         KeysHelp { help: Default::default(), rows, title: title.to_string(), theme: tui_design::Theme::load() }
     }
 }
@@ -137,7 +137,7 @@ impl Component for KeysHelp {
 
     fn render(&mut self, area: Rect, surface: &mut Surface, _cx: &mut Context) {
         let full = RRect::new(area.x, area.y, area.width, area.height);
-        let p = tui_design::layout::popup(&tui_design::Context::still(&self.theme), full);
+        let p = tui_design::components::popup::Popup::room(&tui_design::Context::still(&self.theme), full);
         let popup = Rect::new(p.x, p.y, p.width, p.height);
         let r = RRect::new(0, 0, popup.width, popup.height);
         let mut buf = RBuffer::empty(r);
@@ -153,14 +153,14 @@ impl Component for KeysHelp {
 /// The settings of a PDF export, chosen in a popup: paper, fonts, size, margin and layout. What is
 /// preselected is what `mdexport` would use (its config file, which Nix fills with the stylix fonts).
 pub struct ExportOptions {
-    multi: tui_design::multi::Multi,
+    multi: tui_design::components::multi::Multi,
     theme: tui_design::Theme,
 }
 
 impl ExportOptions {
     /// The popup, or why it cannot be made (the `mdexport` tool is missing).
     pub fn new() -> Result<Self, String> {
-        use tui_design::multi::{Kind, Multi, Section};
+        use tui_design::components::multi::{Kind, Multi, Section};
         let run = |arg: &str| -> Result<String, String> {
             let out = std::process::Command::new("mdexport").arg(arg).output().map_err(|e| format!("mdexport: {e}"))?;
             Ok(String::from_utf8_lossy(&out.stdout).into_owned())
@@ -233,11 +233,11 @@ impl Component for ExportOptions {
             return EventResult::Consumed(None);
         };
         match self.multi.key(&ev) {
-            tui_design::multi::Outcome::Open => EventResult::Consumed(None),
-            tui_design::multi::Outcome::Cancel => EventResult::Consumed(Some(Box::new(|compositor, _| {
+            tui_design::components::multi::Outcome::Open => EventResult::Consumed(None),
+            tui_design::components::multi::Outcome::Cancel => EventResult::Consumed(Some(Box::new(|compositor, _| {
                 compositor.pop();
             }))),
-            tui_design::multi::Outcome::Apply => {
+            tui_design::components::multi::Outcome::Apply => {
                 let args = self.args();
                 EventResult::Consumed(Some(Box::new(move |compositor, cx| {
                     compositor.pop();

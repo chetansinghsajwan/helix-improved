@@ -4287,9 +4287,9 @@ pub fn keys_help(cx: &mut Context) {
             .chain(typed::TYPABLE_COMMAND_LIST.iter().map(|cmd| MappableCommand::Typable { name: cmd.name.to_owned(), args: String::new(), doc: cmd.doc.to_owned() }))
             .map(|c| (c.name().to_string(), c.doc().lines().next().unwrap_or("").to_string()))
             .collect();
-        let mut rows: Vec<tui_design::keys::Row> = map
+        let mut rows: Vec<tui_keymap::Row> = map
             .iter()
-            .map(|(name, bindings)| tui_design::keys::Row {
+            .map(|(name, bindings)| tui_keymap::Row {
                 id: "",
                 name: name.clone().into(),
                 keys: bindings.iter().map(|b| b.iter().map(|k| k.key_sequence_format()).collect::<String>()).collect::<Vec<_>>().join(" / "),
@@ -4324,7 +4324,7 @@ pub fn command_palette(cx: &mut Context) {
                 .filter(|c| !palette_basic(c.name()))
                 .collect();
             // The commands run last come first (like VS Code and Zed), the rest in helix's order.
-            let commands = tui_design::recent::order(commands, &tui_design::recent::load("helix"), |c| c.name());
+            let commands = tui_app::palette::recent::order(commands, &tui_app::palette::recent::load("helix"), |c| c.name());
 
             let name_of = |c: &MappableCommand| match c {
                 MappableCommand::Typable { name, .. } => format!(":{name}"),
@@ -4368,7 +4368,7 @@ pub fn command_palette(cx: &mut Context) {
                     let Some(command) = picked.first().and_then(|i| i.parse::<usize>().ok()).and_then(|i| commands.get(i)) else {
                         return;
                     };
-                    tui_design::recent::record("helix", command.name());
+                    tui_app::palette::recent::record("helix", command.name());
                     let mut ctx = Context {
                         register,
                         count,
