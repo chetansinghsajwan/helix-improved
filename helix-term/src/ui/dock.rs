@@ -83,7 +83,7 @@ pub trait DockPanel {
     }
 }
 
-struct FilesDock(files::Panel, Option<tui_design::components::help::Help>);
+struct FilesDock(files::Browser, Option<tui_design::components::help::Help>);
 
 impl DockPanel for FilesDock {
     fn id(&self) -> &'static str {
@@ -257,7 +257,7 @@ fn make_panel(id: &str, root: &Path) -> Option<Box<dyn DockPanel>> {
     match id {
         "symbols" => Some(Box::new(SymbolsDock::default())),
         "diagnostics" => Some(Box::new(DiagnosticsDock(diagnostics_panel::Panel::new(root, "space"), None))),
-        "files" => Some(Box::new(FilesDock(files::Panel::new(root, files::PanelOptions::default()), None))),
+        "files" => Some(Box::new(FilesDock(files::Browser::new(root, files::BrowserOptions::default()), None))),
         "git" => git_panel::Panel::new(root).map(|p| Box::new(GitDock(p, None)) as Box<dyn DockPanel>),
         _ => None,
     }
