@@ -154,6 +154,7 @@ impl DockPanel for GitDock {
 
     fn render(&mut self, buf: &mut RBuffer, area: RRect, cx: &tui_design::Context, focused: bool, _editor: &Editor) {
         self.0.render_compact(area, buf, cx, focused);
+        self.0.render_overlay(area, buf, cx);
         if let Some(help) = &mut self.1 {
             help.render(area, buf, cx, "Keys", &self.0.keys_rows());
         }
