@@ -44,9 +44,9 @@ pub enum PanelEvent {
     /// Give the keyboard back to the editor.
     Unfocus,
     /// A file or folder was created.
-    Created(PathBuf, bool),
+    Created { path: PathBuf, kind: files::ItemKind },
     /// Files were renamed or moved; open buffers should follow.
-    Moved(Vec<(PathBuf, PathBuf)>),
+    Moved(Vec<files::Move>),
     /// Files or folders were trashed or deleted; their buffers close.
     Deleted(Vec<PathBuf>),
 }
@@ -123,7 +123,7 @@ impl DockPanel for FilesDock {
         match self.0.handle_event(&ct::Event::Key(key)) {
             files::Outcome::Open(p) => PanelEvent::Open(p),
             files::Outcome::Close => PanelEvent::Unfocus,
-            files::Outcome::Created(p, d) => PanelEvent::Created(p, d),
+            files::Outcome::Created { path, kind } => PanelEvent::Created { path, kind },
             files::Outcome::Moved(m) => PanelEvent::Moved(m),
             files::Outcome::Deleted(d) => PanelEvent::Deleted(d),
             files::Outcome::Help => {

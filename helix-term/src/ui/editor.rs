@@ -1774,7 +1774,7 @@ impl Component for EditorView {
                         }
                     }
                     // A new file is for editing: open it and hand focus to the editor.
-                    PanelEvent::Created(path, false) => {
+                    PanelEvent::Created { path, kind: files::ItemKind::File } => {
                         self.docks.unfocus();
                         if let Err(e) = cx.editor.open(&path, helix_view::editor::Action::Replace) {
                             cx.editor.set_error(format!("Failed to open {}: {e}", path.display()));
@@ -1784,7 +1784,7 @@ impl Component for EditorView {
                     PanelEvent::Moved(moves) => {
                         for doc in cx.editor.documents.values_mut() {
                             let Some(old) = doc.path().map(|p| p.to_path_buf()) else { continue };
-                            for (from, to) in &moves {
+                            for files::Move { from, to } in &moves {
                                 if let Ok(rest) = old.strip_prefix(from) {
                                     doc.set_path(Some(&to.join(rest)));
                                     break;
@@ -1814,7 +1814,7 @@ impl Component for EditorView {
                             Err(e) => cx.editor.set_error(format!("Failed to open {}: {e}", path.display())),
                         }
                     }
-                    PanelEvent::Created(..) | PanelEvent::Unfocus | PanelEvent::None => {}
+                    PanelEvent::Created { .. } | PanelEvent::Unfocus | PanelEvent::None => {}
                 }
                 return EventResult::Consumed(None);
             }
