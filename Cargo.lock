@@ -5729,7 +5729,7 @@ dependencies = [
 [[package]]
 name = "tuikit-app"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "clap",
  "log",
@@ -5743,12 +5743,12 @@ dependencies = [
 [[package]]
 name = "tuikit-clipboard"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 
 [[package]]
 name = "tuikit-config"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "log",
  "serde",
@@ -5758,7 +5758,7 @@ dependencies = [
 [[package]]
 name = "tuikit-diagnostics-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "ratatui",
  "tuikit-keymap",
@@ -5769,7 +5769,7 @@ dependencies = [
 [[package]]
 name = "tuikit-files"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "chrono",
  "ignore",
@@ -5790,7 +5790,7 @@ dependencies = [
 [[package]]
 name = "tuikit-git"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "gix 0.90.0",
  "log",
@@ -5799,7 +5799,7 @@ dependencies = [
 [[package]]
 name = "tuikit-git-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "log",
  "ratatui",
@@ -5813,7 +5813,7 @@ dependencies = [
 [[package]]
 name = "tuikit-keymap"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "log",
  "ratatui",
@@ -5823,7 +5823,7 @@ dependencies = [
 [[package]]
 name = "tuikit-pick"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "grep",
  "ignore",
@@ -5842,7 +5842,7 @@ dependencies = [
 [[package]]
 name = "tuikit-pv"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "calamine",
  "csv",
@@ -5865,7 +5865,7 @@ dependencies = [
 [[package]]
 name = "tuikit-symbols-panel"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "ratatui",
  "tui-input",
@@ -5876,7 +5876,7 @@ dependencies = [
 [[package]]
 name = "tuikit-tb"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "ratatui",
  "tui-input",
@@ -5890,7 +5890,7 @@ dependencies = [
 [[package]]
 name = "tuikit-ui"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "ignore",
  "log",
@@ -5907,7 +5907,7 @@ dependencies = [
 [[package]]
 name = "tuikit-utils"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "log",
 ]
@@ -5915,7 +5915,7 @@ dependencies = [
 [[package]]
 name = "tuikit-watch"
 version = "0.1.0"
-source = "git+https://github.com/chetansinghsajwan/tuikit#9ee6086a4c3bdbcc3236e39c40f5437d2d3daefd"
+source = "git+https://github.com/chetansinghsajwan/tuikit#428d61decb7712afc1d4c46744eb6e52d781ef71"
 dependencies = [
  "ignore",
  "log",
